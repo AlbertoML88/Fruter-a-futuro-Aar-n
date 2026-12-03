@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tropical Costa</title>
+<style>
+:root{--bg:#fbf8f1;--card:#fff;--tx:#23301f;--mu:#6b7565;--ac:#d9622b;--gr:#2f6b45;--bd:#e3ddcf;--red:#c62828;--redbg:#fde0dc;--or:#e8a13a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a14;--card:#20261d;--tx:#eceee6;--mu:#9aa593;--ac:#f08a52;--gr:#5fb07e;--bd:#38402f;--red:#ff8a80;--redbg:#4a2523;--or:#f0b960;color-scheme:dark}}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main{max-width:720px;margin:auto;padding:14px}
+h1{font-size:20px;margin:0 0 2px}h1 span{color:var(--ac)}
+h2{font-size:16px;margin:16px 0 8px}
+.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.pb{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.pb.on{border-color:var(--ac)}.pb:disabled{opacity:.45;cursor:not-allowed}
+.pb b{display:block}.pb small{color:var(--mu)}
+.low{color:var(--red);font-weight:600}
+button.p{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+button.x{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;max-width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.sp:last-child{border:0}
+.tot{font-size:22px;font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gr)}
+.bar.l i{background:var(--red)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kp div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 10px}.kp b{display:block;font-size:17px}
+.neg{color:var(--red)}
+.err{color:var(--red);font-size:13px;margin:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{background:none;border:0;color:var(--mu);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;cursor:pointer}
+nav button span{font-size:20px}nav button.on{color:var(--ac);font-weight:600}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}
+svg{width:100%;height:auto}
+.fld{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fld label{font-size:12px;color:var(--mu)}.fld input,.fld select{width:100%}
+</style></head><body><main id="m"></main><nav id="nv"></nav>
+<script>
+const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],DISP=["Disponible","Según maduración","Agotado"],TODAY="2026-12-03";
+const eur=v=>(+v||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"}),kg=v=>(+v||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" kg";
+const fd=s=>s.split("-").reverse().join("/"),mo=s=>+s.slice(5,7),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const seed=()=>{const P=[["Mango",2.5,1.4,"Subtropicales de la Costa","Disponible"],["Chirimoya",2,1.1,"Subtropicales de la Costa","Disponible"],["Caqui",3,1.7,"Frutas Vega del Guadalfeo","Disponible"],["Aguacate Hass (rugoso)",4,2.4,"Finca El Peñón","Disponible"],["Papaya",3,1.7,"Finca El Peñón","Según maduración"],["Guayaba",3,1.6,"Subtropicales de la Costa","Disponible"],["Plátano de Salobreña",3,1.7,"Frutas Vega del Guadalfeo","Disponible"],["Granada",2.5,1.3,"Frutas Vega del Guadalfeo","Disponible"]].map(r=>({n:r[0],pv:r[1],pc:r[2],prov:r[3],d:r[4]}));
+const pr=n=>P.find(p=>p.n===n);
+const S=[["09-05","T-0001","Mango",2.5],["09-05","T-0001","Aguacate Hass (rugoso)",1.2],["09-08","T-0002","Chirimoya",3],["09-12","T-0003","Plátano de Salobreña",4.5],["09-12","T-0003","Papaya",2],["09-19","T-0004","Guayaba",1.5],["09-19","T-0004","Mango",3],["09-26","T-0005","Caqui",2.2],["10-03","T-0006","Mango",4],["10-03","T-0006","Granada",2],["10-10","T-0007","Aguacate Hass (rugoso)",3.5],["10-10","T-0007","Papaya",3],["10-17","T-0008","Plátano de Salobreña",5],["10-24","T-0009","Chirimoya",2.5],["10-24","T-0009","Caqui",3],["10-30","T-0010","Guayaba",2],["11-04","T-0011","Mango",3.5],["11-04","T-0011","Papaya",4],["11-11","T-0012","Granada",5],["11-11","T-0012","Aguacate Hass (rugoso)",2.8],["11-18","T-0013","Papaya",3.5],["11-18","T-0013","Plátano de Salobreña",3],["11-25","T-0014","Caqui",4],["11-25","T-0014","Guayaba",3]].map(r=>({f:"2026-"+r[0],t:r[1],p:r[2],k:r[3],pr:pr(r[2]).pv}));
+const K=[["09-01","FC-001","Mango",12],["09-01","FC-001","Guayaba",5],["09-02","FC-002","Aguacate Hass (rugoso)",10],["09-02","FC-002","Papaya",8],["09-03","FC-003","Plátano de Salobreña",15],["09-03","FC-003","Chirimoya",10],["09-04","FC-004","Caqui",8],["09-04","FC-004","Granada",10],["10-01","FC-005","Mango",15],["10-01","FC-005","Aguacate Hass (rugoso)",12],["10-02","FC-006","Caqui",10],["10-02","FC-006","Chirimoya",8],["10-15","FC-007","Plátano de Salobreña",15],["10-15","FC-007","Granada",10],["11-03","FC-008","Mango",12],["11-03","FC-008","Papaya",8],["11-03","FC-008","Guayaba",8],["11-04","FC-009","Granada",12],["11-04","FC-009","Caqui",10]].map(r=>({f:"2026-"+r[0],t:r[1],p:r[2],k:r[3],pc:pr(r[2]).pc}));
+return{P,S,K}};
+let db;try{db=JSON.parse(localStorage.getItem("tc2"))}catch(e){}
+if(!db||!db.P)db=seed();
+const save=()=>{try{localStorage.setItem("tc2",JSON.stringify(db))}catch(e){}};
+let tab=0,sel=null,cart=[],err="",selM=11,kv="",paid="",hm=0;
+const P=()=>db.P,prod=n=>P().find(p=>p.n===n);
+const stock=n=>sum(db.K.filter(r=>r.p===n),r=>r.k)-sum(db.S.filter(r=>r.p===n),r=>r.k);
+const inCart=n=>sum(cart.filter(c=>c.p===n),c=>c.k);
+const next=(L,pre,w)=>pre+String(Math.max(0,...L.map(r=>+r.t.split("-")[1]||0))+1).padStart(w,"0");
+function vSell(){const t=sum(cart,c=>c.k*prod(c.p).pv);const p=sel&&prod(sel);const lows=P().filter(x=>x.d!=="Agotado"&&stock(x.n)<5),td=sum(db.S.filter(r=>r.f===TODAY),r=>r.k*r.pr);const bn=`<div class="card">Hoy llevas <b>${eur(td)}</b> vendidos</div>`+(lows.length?`<div class="card low" style="font-weight:400">⚠ Poco stock: ${lows.map(x=>x.n+" ("+kg(stock(x.n))+")").join(", ")} <button class="s" data-a="go">Reponer</button></div>`:"");
+return `${bn}<h2>Elige fruta</h2><div class="grid">${P().map(x=>{const s=stock(x.n)-inCart(x.n),off=x.d==="Agotado"||s<=0;return `<button class="pb ${sel===x.n?"on":""}" data-a="sel" data-n="${x.n}" ${off?"disabled":""}><b>${x.n}</b>${eur(x.pv)}/kg<br><small class="${s<5?"low":""}">${off?"Sin stock":kg(s)+" libres"}</small>${x.d==="Según maduración"?"<br><small>🌱 según maduración</small>":""}</button>`}).join("")}</div>
+${p?`<div class="card" style="margin-top:12px"><b>${p.n}</b> · ${eur(p.pv)}/kg<div class="row" style="margin:8px 0"><input id="kg" type="number" step="0.05" min="0" placeholder="kg" value="${kv}" data-a="kv" style="width:100px" inputmode="decimal">${[.5,1,2].map(v=>`<button class="s" data-a="q" data-v="${v}">+${String(v).replace(".",",")} kg</button>`).join("")}<button class="p" data-a="add">Añadir</button></div>${err?`<div class="err">${err}</div>`:""}</div>`:""}
+<h2>Ticket actual</h2><div class="card">${cart.length?cart.map((c,i)=>`<div class="sp"><span>${c.p}<br><span class="mu">${kg(c.k)} × ${eur(prod(c.p).pv)}</span></span><span>${eur(c.k*prod(c.p).pv)} <button class="x" data-a="rm" data-i="${i}">✕</button></span></div>`).join("")+`<div class="sp"><span class="tot">Total</span><span class="tot">${eur(t)}</span></div><div class="row" style="margin-top:8px"><input type="number" step="0.5" placeholder="Cliente paga €" value="${paid}" data-a="paid" style="width:140px" inputmode="decimal"><span>${parseFloat(paid)>=t?"Cambio: <b>"+eur(parseFloat(paid)-t)+"</b>":""}</span></div><div class="row" style="margin-top:8px"><button class="p" data-a="pay">Cobrar ${next(db.S,"T-",4)}</button><button class="s" data-a="clr">Vaciar</button></div>`:'<span class="mu">Vacío. Toca una fruta y añade los kilos.</span>'}</div>`}
+function vProd(){return `<h2>Catálogo y stock</h2>${P().map((p,i)=>{const s=stock(p.n),b=sum(db.K.filter(r=>r.p===p.n),r=>r.k),l=s<5;return `<div class="card"><div class="sp" style="border:0"><b>${p.n}</b><span class="${l?"low":""}">${kg(s)}${l?" ⚠":""}</span></div><div class="bar ${l?"l":""}"><i style="width:${b?Math.max(0,Math.min(100,s/b*100)):0}%"></i></div><div class="mu" style="margin-top:4px">Margen ${eur(p.pv-p.pc)}/kg (${p.pv?((p.pv-p.pc)/p.pv*100).toFixed(1).replace(".",","):0} %) · ${p.prov}</div><div class="fld"><div><label>Precio venta €/kg</label><input type="number" step=".05" value="${p.pv}" data-a="pv" data-i="${i}"></div><div><label>Precio compra €/kg</label><input type="number" step=".05" value="${p.pc}" data-a="pc" data-i="${i}"></div><div style="grid-column:1/-1"><label>Disponibilidad</label><select data-a="pd" data-i="${i}">${DISP.map(d=>`<option ${d===p.d?"selected":""}>${d}</option>`).join("")}</select></div></div></div>`}).join("")}<p class="mu">Los cambios de precio afectan a las ventas y compras nuevas; las ya hechas conservan su precio.</p>`}
+function vBuy(){const L=[...db.K].reverse().slice(0,30);return `<h2>Nueva compra a proveedor</h2><div class="card"><div class="fld"><div><label>Producto</label><select id="bp">${P().map(p=>`<option>${p.n}</option>`).join("")}</select></div><div><label>Kg</label><input id="bk" type="number" step="0.5" min="0" inputmode="decimal"></div><div><label>Fecha</label><input id="bd" type="date" value="${TODAY}"></div><div style="align-self:end"><button class="p" data-a="buy" style="width:100%">Registrar ${next(db.K,"FC-",3)}</button></div></div>${err?`<div class="err">${err}</div>`:""}<div class="mu" style="margin-top:6px">El proveedor y el precio de compra se rellenan solos.</div></div><h2>Últimas compras</h2><div class="card">${L.map(r=>{const i=db.K.indexOf(r);return `<div class="sp"><span>${r.p} · ${kg(r.k)}<br><span class="mu">${r.t} · ${fd(r.f)} · ${prod(r.p)?.prov||""}</span></span><span>${eur(r.k*r.pc)} <button class="x" data-a="kd" data-i="${i}">✕</button></span></div>`}).join("")}</div>`}
+function chart(R){const W=640,H=240,L=44,B=26,T=10,mx=Math.max(1,...R.flatMap(r=>[r.v,r.c,r.v-r.c])),mn=Math.min(0,...R.map(r=>r.v-r.c)),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),bw=(W-L)/12;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas, compras y resultado por mes">`;for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4;s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/><text x="${L-5}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="var(--mu)">${Math.round(v)}</text>`}
+R.forEach((r,i)=>{const x=L+i*bw;s+=`<rect x="${x+bw*.12}" y="${y(r.v)}" width="${bw*.34}" height="${y(0)-y(r.v)}" fill="var(--gr)"/><rect x="${x+bw*.52}" y="${y(r.c)}" width="${bw*.34}" height="${y(0)-y(r.c)}" fill="var(--or)"/><text x="${x+bw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mu)">${MES[i].slice(0,3)}</text>`});
+return s+`<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${R.map((r,i)=>`${L+i*bw+bw/2},${y(r.v-r.c)}`).join(" ")}"/></svg>`}
+function vSum(){const val=r=>r.k*r.pr,R=MES.map((_,i)=>({v:sum(db.S.filter(r=>mo(r.f)===i+1),val),c:sum(db.K.filter(r=>mo(r.f)===i+1),r=>r.k*r.pc)})),V=sum(R,r=>r.v),C=sum(R,r=>r.c),cl=v=>v<0?"neg":"";
+return `<h2>Resumen 2026</h2><div class="kp"><div><span class="mu">Ventas</span><b>${eur(V)}</b></div><div><span class="mu">Compras</span><b>${eur(C)}</b></div><div><span class="mu">Resultado</span><b class="${cl(V-C)}">${eur(V-C)}</b></div></div>
+<div class="card">${chart(R)}<div class="mu">■ <span style="color:var(--gr)">Ventas</span> ■ <span style="color:var(--or)">Compras</span> — <span style="color:var(--ac)">Resultado</span></div></div>
+<div class="card w"><table><tr><th>Mes<th>Ventas<th>Compras<th>Resultado</tr>${R.map((r,i)=>r.v||r.c?`<tr><td>${MES[i]}<td>${eur(r.v)}<td>${eur(r.c)}<td class="${cl(r.v-r.c)}">${eur(r.v-r.c)}</tr>`:"").join("")}<tr><th>Total<th>${eur(V)}<th>${eur(C)}<th>${eur(V-C)}</tr></table></div>
+<h2>Detalle por producto</h2><div class="card w"><select id="sm">${MES.map((m,i)=>`<option value="${i+1}" ${i+1===selM?"selected":""}>${m}</option>`).join("")}</select><table style="margin-top:8px"><tr><th>Producto<th>Vendido<th>Ventas<th>Comprado<th>Compras</tr>${P().map(p=>{const s=db.S.filter(r=>r.p===p.n&&mo(r.f)===selM),k=db.K.filter(r=>r.p===p.n&&mo(r.f)===selM);return `<tr><td>${p.n}<td>${kg(sum(s,r=>r.k))}<td>${eur(sum(s,val))}<td>${kg(sum(k,r=>r.k))}<td>${eur(sum(k,r=>r.k*r.pc))}</tr>`}).join("")}</table></div>
+<p><button class="s" data-a="undo">Anular último ticket</button> <button class="s" data-a="seed">Restaurar datos de ejemplo</button> <button class="s" data-a="wipe">Empezar de cero</button></p>`}
+function vTick(){const g={};db.S.forEach(r=>{(g[r.t]=g[r.t]||[]).push(r)});const L=Object.values(g).filter(a=>!hm||mo(a[0].f)===hm).reverse(),T=a=>sum(a,r=>r.k*r.pr);return `<h2>Historial de tickets</h2><div class="card"><div class="row"><select id="hm"><option value="0">Todos los meses</option>${MES.map((m,i)=>`<option value="${i+1}" ${i+1===hm?"selected":""}>${m}</option>`).join("")}</select><span class="mu">${L.length} tickets · ${eur(sum(L,T))}</span></div></div>`+(L.slice(0,60).map(a=>`<div class="card"><div class="sp" style="border:0"><b>${a[0].t}</b><span class="mu">${fd(a[0].f)}</span></div>${a.map(r=>`<div class="sp"><span>${r.p}<br><span class="mu">${kg(r.k)} × ${eur(r.pr)}</span></span><span>${eur(r.k*r.pr)}</span></div>`).join("")}<div class="sp"><b>Total ${eur(T(a))}</b><button class="s" data-a="void" data-id="${a[0].t}">Anular</button></div></div>`).join("")||'<p class="mu">No hay tickets.</p>')}
+const TABS=[["🛒","Vender",vSell],["🥭","Productos",vProd],["📦","Compras",vBuy],["📊","Resumen",vSum],["🧾","Tickets",vTick]];
+function render(){document.getElementById("m").innerHTML=`<h1>🥭 Tropical <span>Costa</span></h1><div class="mu">Frutería · Costa Tropical granadina</div>`+TABS[tab][2]();document.getElementById("nv").innerHTML=TABS.map((t,i)=>`<button class="${i===tab?"on":""}" data-t="${i}"><span>${t[0]}</span>${t[1]}</button>`).join("");const sm=document.getElementById("sm");if(sm)sm.onchange=e=>{selM=+e.target.value;render()};const h=document.getElementById("hm");if(h)h.onchange=e=>{hm=+e.target.value;render()}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){tab=+t.dataset.t;err="";render();return}const a=e.target.closest("[data-a]");if(!a||/INPUT|SELECT/.test(a.tagName))return;const d=a.dataset,A=d.a;
+if(A==="sel"){sel=d.n;err="";kv=""}
+else if(A==="go"){tab=2}
+else if(A==="void"){db.S=db.S.filter(r=>r.t!==d.id);save()}
+else if(A==="undo"){const L=db.S[db.S.length-1];if(L){db.S=db.S.filter(r=>r.t!==L.t);save()}}
+else if(A==="q"){kv=String(Math.round(((parseFloat(kv)||0)+parseFloat(d.v))*100)/100)}
+else if(A==="add"){const k=parseFloat(document.getElementById("kg").value),free=stock(sel)-inCart(sel);if(!(k>0))err="Escribe los kilos.";else if(k>free+1e-9)err=`Solo quedan ${kg(free)} de ${sel}.`;else{const c=cart.find(c=>c.p===sel);c?c.k+=k:cart.push({p:sel,k});err="";sel=null;kv=""}}
+else if(A==="rm")cart.splice(+d.i,1);else if(A==="clr"){cart=[];paid=""}
+else if(A==="pay"){const t=next(db.S,"T-",4);cart.forEach(c=>db.S.push({f:TODAY,t,p:c.p,k:c.k,pr:prod(c.p).pv}));cart=[];paid="";save()}
+else if(A==="buy"){const p=document.getElementById("bp").value,k=parseFloat(document.getElementById("bk").value),f=document.getElementById("bd").value;if(!(k>0)||!f)err="Indica kilos y fecha.";else{db.K.push({f,t:next(db.K,"FC-",3),p,k,pc:prod(p).pc});err="";save()}}
+else if(A==="kd"){const r=db.K[+d.i];if(stock(r.p)-r.k<0)err="No puedes borrarla: dejaría el stock de "+r.p+" en negativo.";else{db.K.splice(+d.i,1);err="";save()}}
+else if(A==="seed"){db=seed();cart=[];save()}
+else if(A==="wipe"){db.S=[];db.K=[];cart=[];save()}
+render()});
+document.addEventListener("change",e=>{const a=e.target.dataset.a,i=+e.target.dataset.i;if(a==="paid"){paid=e.target.value;render();return}if(!["pv","pc","pd"].includes(a))return;const v=e.target.value;if(a==="pd")P()[i].d=v;else P()[i][a]=parseFloat(v)||0;save();render()});
+document.addEventListener("input",e=>{if(e.target.dataset.a==="kv")kv=e.target.value});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="kg")document.querySelector('[data-a="add"]').click()});
+render();
+</script></body></html>
